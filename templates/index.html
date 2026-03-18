@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Product Recommendation Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .stat-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stat-value {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .recommendation-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #764ba2;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #ddd;
+        }
+
+        .results h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .purchase-history {
+            margin-bottom: 30px;
+        }
+
+        .product-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-name {
+            flex: 1;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .product-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .recommendation-item {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .recommendation-item .product-name {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-item .scores {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .score-item {
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .score-label {
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        .score-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+            margin: 15px 0;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3c3;
+            margin: 15px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .recommendation-item .scores {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛍️ E-Commerce Recommendation Engine</h1>
+            <p>Content-Based Product Recommendation System</p>
+        </div>
+
+        <div class="content">
+            <!-- Recommendation Section -->
+            <div class="recommendation-section" style="grid-column: 1 / -1; max-width: 500px; margin: 0 auto; width: 100%;">
+                <div class="section-title">🎯 Get Recommendations</div>
+                <form id="recommendation-form">
+                    <div class="form-group">
+                        <label for="customer-id">Customer ID:</label>
+                        <input type="number" id="customer-id" placeholder="Enter customer ID (e.g., 12346)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="n-recommendations">Number of Recommendations:</label>
+                        <select id="n-recommendations">
+                            <option value="3">3 Products</option>
+                            <option value="5" selected>5 Products</option>
+                            <option value="7">7 Products</option>
+                            <option value="10">10 Products</option>
+                        </select>
+                    </div>
+                    <button type="submit">Get Recommendations</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-container" style="padding: 0 40px 40px 40px; display: none;">
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        // Handle form submission
+        document.getElementById('recommendation-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const customerId = document.getElementById('customer-id').value;
+            const nRecommendations = document.getElementById('n-recommendations').value;
+
+            // Show loading state
+            showLoading();
+
+            fetch('/api/recommendations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    customer_id: customerId,
+                    n_recommendations: parseInt(nRecommendations)
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(error => Promise.reject(error));
+                }
+                return response.json();
+            })
+            .then(data => {
+                displayResults(data);
+            })
+            .catch(error => {
+                displayError(error.error || 'An error occurred while fetching recommendations');
+            });
+        });
+
+        function showLoading() {
+            const container = document.getElementById('results-container');
+            container.style.display = 'block';
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading recommendations...</div>';
+        }
+
+        function displayResults(data) {
+            let html = '';
+
+            // Purchase History
+            html += '<div class="results">';
+            html += '<h3>📦 Customer Purchase History</h3>';
+            html += '<div class="purchase-history">';
+            if (data.purchase_history && data.purchase_history.length > 0) {
+                data.purchase_history.forEach(item => {
+                    html += `
+                        <div class="product-item">
+                            <div class="product-name">${escapeHtml(item.product)}</div>
+                            <div class="product-meta">
+                                <span>Qty: ${item.quantity}</span>
+                                <span>Price: $${item.price}</span>
+                                <span>Popularity: ${item.popularity}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p style="color: #999;">No purchase history available</p>';
+            }
+            html += '</div>';
+
+            // Recommendations
+            html += '<h3>🎯 Top Recommended Products</h3>';
+            html += '<div class="recommendations">';
+            if (data.recommendations && data.recommendations.length > 0) {
+                data.recommendations.forEach((item, index) => {
+                    html += `
+                        <div class="recommendation-item">
+                            <div class="product-name">${index + 1}. ${escapeHtml(item.product)}</div>
+                            <div class="scores">
+                                <div class="score-item">
+                                    <div class="score-label">Similarity Score</div>
+                                    <div class="score-value">${item.similarity_score}</div>
+                                </div>
+                                <div class="score-item">
+                                    <div class="score-label">Avg Price</div>
+                                    <div class="score-value">$${item.price}</div>
+                                </div>
+                                <div class="score-item">
+                                    <div class="score-label">Popularity</div>
+                                    <div class="score-value">${item.popularity}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<p style="color: #999;">No recommendations available</p>';
+            }
+            html += '</div>';
+            html += '</div>';
+
+            const container = document.getElementById('results-container');
+            container.style.display = 'block';
+            container.innerHTML = html;
+        }
+
+        function displayError(message) {
+            const container = document.getElementById('results-container');
+            container.style.display = 'block';
+            container.innerHTML = `<div class="error">❌ ${escapeHtml(message)}</div>`;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
