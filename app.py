@@ -5,20 +5,15 @@ import os
 
 app = Flask(__name__)
 
-# Load model components from separate files
+# Load the saved model components
 model_dir = 'models'
+with open(os.path.join(model_dir, 'recommendation_model.pickle'), 'rb') as f:
+    model = pickle.load(f)
 
-print("Loading model components...")
-with open(os.path.join(model_dir, 'interaction_matrix.pickle'), 'rb') as f:
-    interaction_matrix = pickle.load(f)
-
-with open(os.path.join(model_dir, 'product_similarity_matrix.pickle'), 'rb') as f:
-    product_similarity_df = pickle.load(f)
-
-with open(os.path.join(model_dir, 'product_features.pickle'), 'rb') as f:
-    product_features = pickle.load(f)
-
-print("✓ Model components loaded successfully!")
+# Extract model components
+interaction_matrix = model['interaction_matrix']
+product_similarity_df = model['product_similarity_matrix']
+product_features = model['product_features']
 
 def get_product_recommendations(customer_id, n_recommendations=5):
     """Generate product recommendations for a customer"""
@@ -83,11 +78,10 @@ def home():
 def model_info():
     """Get model information"""
     return jsonify({
-        'model_type': 'Content-Based Recommendation',
-        'total_customers': len(interaction_matrix),
-        'total_products': len(product_features),
-        'algorithm': 'Cosine Similarity',
-        'features': ['PopularityScore', 'AvgPrice', 'TotalRevenue']
+        'model_type': model['model_type'],
+        'total_customers': model['n_customers'],
+        'total_products': model['n_products'],
+        'creation_date': str(model['creation_date'])
     })
 
 @app.route('/api/customers')
@@ -142,8 +136,8 @@ def get_recommendations():
 def get_stats():
     """Get model statistics"""
     return jsonify({
-        'total_customers': len(interaction_matrix),
-        'total_products': len(product_features),
+        'total_customers': model['n_customers'],
+        'total_products': model['n_products'],
         'algorithm': 'Content-Based Recommendation',
         'similarity_metric': 'Cosine Similarity',
         'features': ['Popularity Score', 'Average Price', 'Total Revenue']
